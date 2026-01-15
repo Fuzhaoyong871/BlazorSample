@@ -6,7 +6,8 @@ namespace BlazorSample.Controllers
 {
     // [ApiController]：标记这是API控制器，自动处理JSON、参数验证
     // [Route("api/[controller]")]：API路由，最终访问地址是 /api/LocalData
-    [ApiController]
+    [ApiController] 
+    //特性
     [Route("api/[controller]")]
     public class LocalDataController : ControllerBase
     {
