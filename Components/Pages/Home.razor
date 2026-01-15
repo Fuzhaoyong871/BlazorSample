@@ -40,7 +40,7 @@
         {
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
             var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
-            var res = await httpClient.PostAsJsonAsync("/api/LocalData", order);
+            var res = await httpClient.PostAsJsonAsync("/api/LocalData/post1", order);
             res.EnsureSuccessStatusCode(); // 主动检查请求状态
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
             result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });// 关键：不转义中文

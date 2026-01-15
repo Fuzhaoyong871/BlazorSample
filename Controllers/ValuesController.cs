@@ -43,7 +43,7 @@ namespace BlazorSample.Controllers
 
         // 2. POST接口：模拟“提交数据并返回回执”（对应之前的CallPostApi）
         // 路由：POST /api/LocalData
-        [HttpPost]
+        [HttpPost("post1")]
         public IActionResult PostLocalData([FromBody] OrderRequest request)
         {
             // ===== 新增：实时感知调用（控制台打印，你能立刻看到）=====
