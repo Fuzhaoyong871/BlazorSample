@@ -21,6 +21,7 @@
         {
             // 获取配置好的HttpClient实例
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
+            
             // 直接用相对路径，HttpClient会自动拼接为绝对URI
             var response = await httpClient.GetFromJsonAsync<dynamic>("/api/LocalData");
             result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
