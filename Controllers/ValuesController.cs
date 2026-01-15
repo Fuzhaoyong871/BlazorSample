@@ -59,7 +59,7 @@ namespace BlazorSample.Controllers
                     Code = 400,         // 自定义状态码（参数错误）
                     Success = false,    // 失败标识
                     Message = "提交失败：请求参数不能为空", // 失败原因
-                    Data = null         // 无数据
+                    Data = (object?)null         // 无数据
                 });
             }
             // 2. 校验订单号是否为空
@@ -70,7 +70,7 @@ namespace BlazorSample.Controllers
                     Code = 400,
                     Success = false,
                     Message = "提交失败：订单号不能为空",
-                    Data = null
+                    Data = (object?)null
                 });
             }
             // 3. 校验数量是否合法（大于0）
@@ -81,7 +81,7 @@ namespace BlazorSample.Controllers
                     Code = 400,
                     Success = false,
                     Message = "提交失败：商品数量必须大于0",
-                    Data = null
+                    Data = (object?)null
                 });
             }
 
@@ -108,9 +108,9 @@ namespace BlazorSample.Controllers
         // 定义POST请求的参数模型（接收Blazor页面传过来的订单数据）
         public class OrderRequest
         {
-            public string OrderNo { get; set; } // 订单号
-            public string Goods { get; set; }    // 商品名称
-            public int Quantity { get; set; }    // 数量
+            public string? OrderNo { get; set; } // 订单号
+            public string? Goods { get; set; }    // 商品名称
+            public int? Quantity { get; set; }    // 数量
         }
     }
 }

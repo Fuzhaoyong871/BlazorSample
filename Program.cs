@@ -8,6 +8,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddHttpClient(); // 新增：注册HttpClient服务
 // 2. 【关键新增】注册带BaseAddress的命名HttpClient（LocalApi）
 // 解决“无法解析相对URI”的核心配置
+
 builder.Services.AddHttpClient("LocalApi", client =>
 {
     // 自动读取VS运行的端口，不写死（优先取HTTPS地址）
@@ -29,8 +30,16 @@ builder.Services.AddHttpClient("LocalApi", client =>
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
 });
 
-// 1. 添加控制器服务（必须有这行，API控制器才生效）
-builder.Services.AddControllers();
+// ========== 【修改点1：合并AddControllers()，只保留1次，挂JSON配置】 ==========
+// 删掉原来分开的2行AddControllers()，合并成这1行
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // 关闭Unicode转义，显示中文
+        options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+        // 可选：加个缩进，返回的JSON更易读
+        options.JsonSerializerOptions.WriteIndented = true;
+    });
 
 var app = builder.Build();
 
@@ -43,7 +52,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 
 app.UseAntiforgery();
 
