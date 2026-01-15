@@ -1,68 +1,50 @@
 ﻿@page "/"
-@inject HttpClient Http
+@rendermode InteractiveServer
+@inject IHttpClientFactory HttpClientFactory <!-- 替换原有的@inject HttpClient Http -->
 @using System.Text.Json
 
-<h3>测试调用别人的API</h3>
+<PageTitle>Home家1测试环境</PageTitle>
 
-<!-- 按钮1：查自己的IP地址 -->
-<button @onclick="CallGetApi">点我查我的IP地址</button>
-
-<!-- 按钮2：提交一条订单信息 -->
-<button @onclick="CallPostApi" style="margin-left:10px;">点我提交订单信息</button>
-
-<!-- 显示结果的地方 -->
-<div style="margin-top:20px; border:1px solid #ccc; padding:10px;">
-    接口返回的内容：<br />
-    <pre>@result</pre>
-</div>
+<h3>调用本地API测试</h3>
+<button @onclick="CallLocalGetApi">调用本地GET API</button>
+<button @onclick="CallLocalPostApi">调用本地POST API</button>
+<pre style="background:#f5f5f5;padding:10px;margin-top:10px;">@result</pre>
 
 @code {
-    private string result = "还没调用接口...";
+    private string result = "";
 
-    // 点第一个按钮执行这个方法
-    // private async Task CallGetApi()
-    // {
-    //     try
-    //     {
-    //         去问外面的服务器：我的IP是多少？
-    //         var res = await Http.GetFromJsonAsync<dynamic>("https:httpbin.org/get");
-    //         把结果显示出来
-    //         result = JsonSerializer.Serialize(res, new JsonSerializerOptions { WriteIndented = true });
-    //     }
-    //     catch (Exception ex)
-    //     {
-    //         result = "调用失败：" + ex.Message;
-    //     }
-    // }
-    private async Task CallGetApi()
+    // 调用本地GET API（使用配置好的HttpClient）
+    private async Task CallLocalGetApi()
     {
         try
         {
-            var apiUrl = "https://jsonplaceholder.typicode.com/todos/1"; // 更换为更稳定的接口
-            var response = await Http.GetFromJsonAsync<dynamic>(apiUrl);
+            // 获取配置好的HttpClient实例
+            var httpClient = HttpClientFactory.CreateClient("LocalApi");
+            // 直接用相对路径，HttpClient会自动拼接为绝对URI
+            var response = await httpClient.GetFromJsonAsync<dynamic>("/api/LocalData");
             result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
-            result = $"调用失败：{ex.Message}";
+            result = $"GET调用失败：{ex.Message}\n{ex.StackTrace}";
         }
     }
-    // 点第二个按钮执行这个方法   void
-    private async Task CallPostApi()
+
+    // 调用本地POST API（使用配置好的HttpClient）
+    private async Task CallLocalPostApi()
     {
         try
         {
-            // 准备一条订单信息（要发给外面的服务器）
-            var order = new { 订单号 = "TEST001", 商品 = "苹果", 数量 = 10 };
-            // 把订单信息发给外面的服务器
-            var res = await Http.PostAsJsonAsync("https://httpbin.org/post", order);
+            var httpClient = HttpClientFactory.CreateClient("LocalApi");
+            var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
+            var res = await httpClient.PostAsJsonAsync("/api/LocalData", order);
+            res.EnsureSuccessStatusCode(); // 主动检查请求状态
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
-            // 显示服务器返回的内容
             result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions { WriteIndented = true });
         }
         catch (Exception ex)
         {
-            result = "调用失败：" + ex.Message;
+            result = $"POST调用失败：{ex.Message}\n{ex.StackTrace}";
         }
     }
 }

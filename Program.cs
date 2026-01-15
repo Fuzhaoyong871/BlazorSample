@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddHttpClient(); // 新增：注册HttpClient服务
+// 1. 添加控制器服务（必须有这行，API控制器才生效）
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -25,5 +27,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+// 3. 启用控制器路由（必须有这行，API才能被访问）
+app.MapControllers();
 
 app.Run();
