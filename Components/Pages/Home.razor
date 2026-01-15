@@ -25,7 +25,7 @@
             
             // 直接用相对路径，HttpClient会自动拼接为绝对URI
             var response = await httpClient.GetFromJsonAsync<dynamic>("/api/LocalData");
-            result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true });
+            result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         }
         catch (Exception ex)
         {
@@ -43,7 +43,7 @@
             var res = await httpClient.PostAsJsonAsync("/api/LocalData", order);
             res.EnsureSuccessStatusCode(); // 主动检查请求状态
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
-            result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions { WriteIndented = true });
+            result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });// 关键：不转义中文
         }
         catch (Exception ex)
         {
