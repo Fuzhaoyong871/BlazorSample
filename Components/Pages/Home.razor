@@ -15,19 +15,22 @@
 @code {
     private string result = "";
 
+    // 自动把相对地址转成当前页面的地址（核心，不用改）
+    private string GetApiUrl(string relativePath)
+    {
+        return NavManager.ToAbsoluteUri(relativePath).ToString();
+    }
+
     private async Task CallLocalGetApi()
     {
         try
         {
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
-            // 直接用相对地址，HttpClient会自动拼接配置的BaseAddress
-            var relativePath = "api/LocalData";
-            // 可选：打印拼接后的完整地址（方便你确认）
-            var fullUrl = new Uri(httpClient.BaseAddress, relativePath).ToString();
-            result = $"✅ 完整请求地址：{fullUrl}\n\n";
+            // 只用相对地址api/LocalData，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData");
+            var response = await httpClient.GetFromJsonAsync<dynamic>(apiUrl);
 
-            var response = await httpClient.GetFromJsonAsync<dynamic>(relativePath);
-            result += JsonSerializer.Serialize(response, new JsonSerializerOptions
+            result = JsonSerializer.Serialize(response, new JsonSerializerOptions
             {
                 WriteIndented = true,
                 Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -45,11 +48,10 @@
         {
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
             var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
-            var relativePath = "api/LocalData/post1";
-            var fullUrl = new Uri(httpClient.BaseAddress, relativePath).ToString();
-            result = $"✅ 完整请求地址：{fullUrl}\n\n";
+            // 只用相对地址api/LocalData/post1，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData/post1");
+            var res = await httpClient.PostAsJsonAsync(apiUrl, order);
 
-            var res = await httpClient.PostAsJsonAsync(relativePath, order);
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
             result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions
             {
