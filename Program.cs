@@ -4,34 +4,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
-// ========== 新增1：注册HttpContextAccessor（核心，获取当前IIS请求上下文） ==========
+    .AddInteractiveServerComponents(); 
+// 核心：注册获取请求上下文的服务（必须）
 builder.Services.AddHttpContextAccessor();
 
-// ========== 修改：调整HttpClient注册方式，关联当前请求的BaseAddress ==========
-builder.Services.AddHttpClient("LocalApi", (serviceProvider, client) =>
-{
-    if (builder.Environment.IsDevelopment())
-    {
-        // 开发环境用固定本地端口
-        client.BaseAddress = new Uri("https://localhost:7251/");
-    }
-    else
-    {
-        // 生产环境（IIS）：从当前请求上下文获取站点BaseAddress
-        var httpContextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
-        var httpContext = httpContextAccessor.HttpContext;
-        if (httpContext != null)
-        {
-            var request = httpContext.Request;
-            // 自动拼接当前IIS站点的绝对地址（如http://你的IP/BlazorDemoTest/）
-            client.BaseAddress = new Uri($"{request.Scheme}://{request.Host}{request.PathBase}/");
-        }
-    }
-});
+// 注册HttpClient（纯相对地址，不配置任何绝对地址）
+builder.Services.AddHttpClient("LocalApi");
 
-// 注册API控制器+JSON配置（保留你的中文显示逻辑）
+// 注册API控制器+中文显示配置
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -41,20 +21,22 @@ builder.Services.AddControllers()
 
 var app = builder.Build();
 
-// 环境配置（保留）
+// 环境配置
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
 
+// 中间件顺序（固定写法，不用改）
 app.UseHttpsRedirection();
-app.UseRouting(); // 必须在UseAntiforgery之前
-app.UseAntiforgery(); // 必须在UseRouting之后
+app.UseRouting();
+app.UseAntiforgery();
 
+// 映射端点
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
-app.MapControllers(); // API路由核心（不能删）
+app.MapControllers();
 
 app.Run();

@@ -1,9 +1,9 @@
 ﻿@page "/"
 @rendermode InteractiveServer
 @inject IHttpClientFactory HttpClientFactory
-<!-- 替换原有的@inject HttpClient Http -->
+@inject NavigationManager NavManager
 @using System.Text.Json
-@using System.Text.Encodings.Web  @* 新增：引入Encoder需要的命名空间 *@
+@using System.Text.Encodings.Web
 
 <PageTitle>Home家1测试环境</PageTitle>
 
@@ -15,18 +15,26 @@
 @code {
     private string result = "";
 
-    // 调用本地GET API（使用配置好的HttpClient）
+    // 自动把相对地址转成当前页面的地址（核心，不用改）
+    private string GetApiUrl(string relativePath)
+    {
+        return NavManager.ToAbsoluteUri(relativePath).ToString();
+    }
+
     private async Task CallLocalGetApi()
     {
         try
         {
-            // 获取配置好的HttpClient实例
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
-            
-            // 直接用相对路径，HttpClient会自动拼接为绝对URI
-            var response = await httpClient.GetFromJsonAsync<dynamic>("api/LocalData");
-            // get请求 不用准备数据
-            result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            // 只用相对地址api/LocalData，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData");
+            var response = await httpClient.GetFromJsonAsync<dynamic>(apiUrl);
+
+            result = JsonSerializer.Serialize(response, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
         }
         catch (Exception ex)
         {
@@ -34,20 +42,22 @@
         }
     }
 
-    // 调用本地POST API（使用配置好的HttpClient）
     private async Task CallLocalPostApi()
     {
         try
         {
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
             var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
-            // 准备数据
-            var res = await httpClient.PostAsJsonAsync("api/LocalData/post1", order); 
-            // post请求准备数据
-           //res.EnsureSuccessStatusCode(); // 主动检查请求状态
+            // 只用相对地址api/LocalData/post1，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData/post1");
+            var res = await httpClient.PostAsJsonAsync(apiUrl, order);
+
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
-            // 解析相应
-            result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });// 关键：不转义中文
+            result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
         }
         catch (Exception ex)
         {
