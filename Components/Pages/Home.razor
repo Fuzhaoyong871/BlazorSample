@@ -7,7 +7,50 @@
 
 <PageTitle>Home家1测试环境</PageTitle>
 
-<h1>Hello, world!你好--还原主分支11</h1>
+<h3>调用本地API测试</h3>
+<button @onclick="CallLocalGetApi">调用本地GET API</button>
+<button @onclick="CallLocalPostApi">调用本地POST API</button>
+<pre style="background:#f5f5f5;padding:10px;margin-top:10px;">@result</pre>
+
+@code {
+    private string result = "";
+
+    // 自动把相对地址转成当前页面的地址（核心，不用改）
+    private string GetApiUrl(string relativePath)
+    {
+        return NavManager.ToAbsoluteUri(relativePath).ToString();
+    }
+
+    private async Task CallLocalGetApi()
+    {
+        try
+        {
+            var httpClient = HttpClientFactory.CreateClient("LocalApi");
+            // 只用相对地址api/LocalData，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData");
+            var response = await httpClient.GetFromJsonAsync<dynamic>(apiUrl);
+
+            result = JsonSerializer.Serialize(response, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+        }
+        catch (Exception ex)
+        {
+            result = $"GET调用失败：{ex.Message}\n{ex.StackTrace}";
+        }
+    }
+
+    private async Task CallLocalPostApi()
+    {
+        try
+        {
+            var httpClient = HttpClientFactory.CreateClient("LocalApi");
+            var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
+            // 只用相对地址api/LocalData/post1，自动拼接
+            var apiUrl = GetApiUrl("api/LocalData/post1");
+            var res = await httpClient.PostAsJsonAsync(apiUrl, order);
 
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
             result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions
