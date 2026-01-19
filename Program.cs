@@ -4,8 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-builder.Services.AddHttpClient(); // 新增：注册HttpClient服务
+    .AddInteractiveServerComponents(); 
 // 2. 【关键新增】注册带BaseAddress的命名HttpClient（LocalApi）
 // ========== 修改2：简化HttpClient配置（适配本地+IIS） ==========
 builder.Services.AddHttpClient("LocalApi", client =>
