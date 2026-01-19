@@ -1,7 +1,24 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager NavManager
+@using System.Text.Json
+@using System.Text.Encodings.Web
 
 <PageTitle>Home家1测试环境</PageTitle>
 
 <h1>Hello, world!你好--还原主分支11</h1>
 
-Welcome to your new app欢迎.
+            var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
+            result = JsonSerializer.Serialize(resultData, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+        }
+        catch (Exception ex)
+        {
+            result = $"POST调用失败：{ex.Message}\n{ex.StackTrace}";
+        }
+    }
+}
