@@ -2,16 +2,20 @@ using BlazorSample.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// 1. 注册Blazor组件
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents(); 
-// 核心：注册获取请求上下文的服务（必须）
-builder.Services.AddHttpContextAccessor();
+    .AddInteractiveServerRenderMode();
 
-// 注册HttpClient（纯相对地址，不配置任何绝对地址）
-builder.Services.AddHttpClient("LocalApi");
+// 2. 读取配置文件里的API基础地址
+var apiBaseUrl = builder.Configuration["ApiConfig:LocalApiBaseUrl"];
 
-// 注册API控制器+中文显示配置
+// 3. 注册HttpClient，用配置的基础地址（不用硬编码）
+builder.Services.AddHttpClient("LocalApi", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+
+// 4. 注册API控制器+中文配置（保留）
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -21,22 +25,17 @@ builder.Services.AddControllers()
 
 var app = builder.Build();
 
-// 环境配置
+// 环境配置+中间件（保留）
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
-
-// 中间件顺序（固定写法，不用改）
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAntiforgery();
-
-// 映射端点
 app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.MapControllers();
 
 app.Run();
