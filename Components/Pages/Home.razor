@@ -24,7 +24,7 @@
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
             
             // 直接用相对路径，HttpClient会自动拼接为绝对URI
-            var response = await httpClient.GetFromJsonAsync<dynamic>("/api/LocalData");
+            var response = await httpClient.GetFromJsonAsync<dynamic>("api/LocalData");
             // get请求 不用准备数据
             result = JsonSerializer.Serialize(response, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         }
@@ -42,7 +42,7 @@
             var httpClient = HttpClientFactory.CreateClient("LocalApi");
             var order = new { OrderNo = "LOCAL001", Goods = "本地测试商品", Quantity = 20 };
             // 准备数据
-            var res = await httpClient.PostAsJsonAsync("/api/LocalData/post1", order); 
+            var res = await httpClient.PostAsJsonAsync("api/LocalData/post1", order); 
             // post请求准备数据
            //res.EnsureSuccessStatusCode(); // 主动检查请求状态
             var resultData = await res.Content.ReadFromJsonAsync<dynamic>();
