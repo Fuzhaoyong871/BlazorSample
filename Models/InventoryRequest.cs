@@ -22,7 +22,7 @@ public class Header
     public string? lotAtt05 { get; set; }
     public string? lotAtt06 { get; set; }
     public string? lotAtt08 { get; set; }
-    public string lotAtt09 { get; set; } = string.Empty;
+    public string lotAtt09 { get; set; }
     public string lotAtt15 { get; set; } 
     public int pageNo { get; set; } = 10; 
 }
