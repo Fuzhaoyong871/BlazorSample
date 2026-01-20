@@ -1,0 +1,81 @@
+﻿@page "/inventory-query"
+@using BlazorSample.Models;
+@using BlazorSample.Services;
+@inject InventoryService InventoryService
+@inject ILogger<InventoryQuery> Logger
+
+<h3 class="mb-4">库存查询</h3>
+
+<!-- 表单区域 -->
+<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" />
+
+    <!-- 表单布局：每行2个输入框 -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">仓库ID：</label>
+            <InputText @bind-Value="@_request.data.header[0].warehouseId" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">客户ID：</label>
+            <InputText @bind-Value="@_request.data.header[0].customerId" class="form-control" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">SKU：</label>
+            <InputText @bind-Value="@_request.data.header[0].sku" class="form-control" placeholder="请输入SKU" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">SKU描述：</label>
+            <InputText @bind-Value="@_request.data.header[0].skuDescr" class="form-control" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">区域组：</label>
+            <InputText @bind-Value="@_request.data.header[0].zoneGroup" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">页码：</label>
+            <InputNumber @bind-Value="@_request.data.header[0].pageNo" class="form-control" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">查询库存</button>
+</EditForm>
+
+<!-- 结果展示区域 -->
+@if (!string.IsNullOrEmpty(_responseResult))
+{
+    <div class="card p-4">
+        <h4 class="mb-3">查询结果：</h4>
+        <!-- 格式化展示JSON，更易读 -->
+        <pre class="bg-light p-3 rounded">@_responseResult</pre>
+    </div>
+}
+
+@code {
+    // 初始化请求模型（完全避免空引用）
+    private InventoryRequest _request = new InventoryRequest();
+    // 存储接口返回结果
+    private string _responseResult = string.Empty;
+
+    // 提交表单的处理方法
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            // 调用Service的查询方法
+            _responseResult = await InventoryService.QueryInventory(_request);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "库存查询异常");
+            _responseResult = $"查询失败：{ex.Message}";
+        }
+    }
+}
