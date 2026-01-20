@@ -6,8 +6,8 @@
 
 <h3 class="mb-4">库存查询</h3>
 
-<!-- 表单区域 -->
-<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
+<!-- 核心修改：添加 FormName="InventoryQueryForm" 唯一标识表单 -->
+<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
     <DataAnnotationsValidator />
     <ValidationSummary class="text-danger" />
 
