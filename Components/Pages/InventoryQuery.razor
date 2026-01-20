@@ -27,23 +27,8 @@
         <div class="col-md-6">
             <label class="form-label">SKU：</label>
             <InputText @bind-Value="@_request.data.header[0].sku" class="form-control" placeholder="请输入SKU" />
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">SKU描述：</label>
-            <InputText @bind-Value="@_request.data.header[0].skuDescr" class="form-control" />
-        </div>
-    </div>
-
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <label class="form-label">区域组：</label>
-            <InputText @bind-Value="@_request.data.header[0].zoneGroup" class="form-control" />
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">页码：</label>
-            <InputNumber @bind-Value="@_request.data.header[0].pageNo" class="form-control" />
-        </div>
-    </div>
+        </div> 
+    </div> 
 
     <button type="submit" class="btn btn-primary">查询库存</button>
 </EditForm>
