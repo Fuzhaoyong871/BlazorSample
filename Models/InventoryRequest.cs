@@ -13,8 +13,8 @@ public class Data
 
 public class Header
 {
-    public string warehouseId { get; set; } = "WH01";
-    public string customerId { get; set; } = "OWH1JHP0001";
+    public string warehouseId { get; set; }
+    public string customerId { get; set; }
     public string? sku { get; set; }
     public string? skuDescr { get; set; }
     public string? lotAtt09 { get; set; }
