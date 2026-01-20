@@ -22,7 +22,7 @@ public class Header
     public string? lotAtt03 { get; set; }
     public string? lotAtt04 { get; set; }
     public string? sku_group3 { get; set; }
-    public string zoneGroup { get; set; } = "B303";
-    public int pageSize { get; set; } = 1;
-    public int pageNo { get; set; } = 10;
+    public string zoneGroup { get; set; };
+    public int pageSize { get; set; };
+    public int pageNo { get; set; };
 }
