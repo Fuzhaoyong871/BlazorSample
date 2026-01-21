@@ -1,9 +1,9 @@
 ﻿@page "/inventory-query"
 @using BlazorSample.Models;
-@using BlazorSample.Services;
+@using BlazorSample.Services;  
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
-@using System.Text.Json;
+
 <h3 class="mb-4">库存查询</h3>
 
 <EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
@@ -31,44 +31,18 @@
     <button type="submit" class="btn btn-primary">查询库存</button>
 </EditForm>
 
+<!-- 结果展示区域 -->
 @if (!string.IsNullOrEmpty(_responseResult))
 {
     <div class="card p-4">
         <h4 class="mb-3">查询结果：</h4>
-
-        @if (_inventoryItems != null && _inventoryItems.Any())
-        {
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr class="table-dark">
-                        <th>仓库ID</th>
-                        <th>客户ID</th>
-                        <th>SKU</th>
-                        <th>SKU描述</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in _inventoryItems)
-                    {
-                        <tr>
-                            <td>@item.warehouseId</td>
-                            <td>@item.customerId</td>
-                            <td>@item.sku</td>
-                            <td>@item.skuDescr1</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-        else
-        {
-            <div class="alert alert-warning">数据解析失败，展示原始内容：</div>
-            <pre class="bg-light p-3">@_responseResult</pre>
-        }
+        <!-- 格式化展示JSON，更易读 -->
+        <pre class="bg-light p-3 rounded">@_responseResult</pre>
     </div>
 }
 
 @code {
+    // 初始化请求模型（完全避免空引用）
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
     private List<InventoryItem> _inventoryItems = new List<InventoryItem>();
@@ -85,50 +59,18 @@
         public Items items { get; set; } = new Items();
     }
 
-    public class ReturnInfo
-    {
-        public string returnCode { get; set; } = string.Empty;
-        public string returnDesc { get; set; } = string.Empty;
-        public string returnFlag { get; set; } = string.Empty;
-    }
-
-    public class Items
-    {
-        public List<InventoryItem> item { get; set; } = new List<InventoryItem>();
-    }
-
-    public class InventoryItem
-    {
-        public string warehouseId { get; set; } = string.Empty;
-        public string customerId { get; set; } = string.Empty;
-        public string sku { get; set; } = string.Empty;
-        public string skuDescr1 { get; set; } = string.Empty;
-    }
-
+    // 提交表单的处理方法
     private async Task HandleSubmit()
     {
         try
         {
+            // 调用Service的查询方法
             _responseResult = await InventoryService.QueryInventory(_request);
-
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
-
-            // 解析根节点为 RootResponse
-            var root = JsonSerializer.Deserialize<RootResponse>(_responseResult, jsonOptions);
-            if (root != null && root.Response != null && root.Response.items != null)
-            {
-                // 提取真实数据列表
-                _inventoryItems = root.Response.items.item;
-            }
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "库存查询/解析异常");
             _responseResult = $"查询失败：{ex.Message}";
-            _inventoryItems = new List<InventoryItem>();
         }
     }
 }
