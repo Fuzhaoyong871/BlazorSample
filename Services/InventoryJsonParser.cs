@@ -77,6 +77,8 @@ namespace BlazorSample.Services
             public string sku { get; set; } = string.Empty;
             public string skuDescr1 { get; set; } = string.Empty;
             // 如需添加其他字段，直接在这里加（比如 alternate、batch 等）
+            public string alternate { get; set; } = string.Empty;
+            public string batch { get; set; } = string.Empty;
         }
     }
 }
