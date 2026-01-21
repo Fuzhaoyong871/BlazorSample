@@ -1,13 +1,12 @@
 ﻿@page "/inventory-query"
 @using BlazorSample.Models;
-@using BlazorSample.Services;  // 引入解析工具类的命名空间
+@using BlazorSample.Services;  // 引入解析工具类
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
 @using System.Text.Json;
 
 <h3 class="mb-4">库存查询</h3>
 
-<!-- 原有表单：完全不变 -->
 <EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
     <DataAnnotationsValidator />
     <ValidationSummary class="text-danger" />
@@ -33,13 +32,13 @@
     <button type="submit" class="btn btn-primary">查询库存</button>
 </EditForm>
 
-<!-- 结果展示：和方式1一样的表格 -->
+<!-- 结果展示：表格展示解析后的数据 -->
 @if (!string.IsNullOrEmpty(_responseResult))
 {
     <div class="card p-4">
         <h4 class="mb-3">查询结果：</h4>
 
-        @if (_inventoryData != null && _inventoryData.details != null)
+        @if (_inventoryItems != null && _inventoryItems.Any())
         {
             <table class="table table-bordered table-striped">
                 <thead>
@@ -47,32 +46,17 @@
                         <th>仓库ID</th>
                         <th>客户ID</th>
                         <th>SKU</th>
-                        <th>总库存</th>
-                        <th>可用库存</th>
-                        <th>锁定库存</th>
-                        <th>更新时间</th>
+                        <th>SKU描述</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (_inventoryData.details.Any())
-                    {
-                        @foreach (var item in _inventoryData.details)
-                        {
-                            <tr>
-                                <td>@item.warehouseId</td>
-                                <td>@item.customerId</td>
-                                <td>@item.sku</td>
-                                <td>@item.stockQty</td>
-                                <td>@item.availableQty</td>
-                                <td>@item.lockedQty</td>
-                                <td>@item.updateTime</td>
-                            </tr>
-                        }
-                    }
-                    else
+                    @foreach (var item in _inventoryItems)
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted">暂无库存数据</td>
+                            <td>@item.warehouseId</td>
+                            <td>@item.customerId</td>
+                            <td>@item.sku</td>
+                            <td>@item.skuDescr1</td>
                         </tr>
                     }
                 </tbody>
@@ -80,7 +64,7 @@
         }
         else
         {
-            <div class="alert alert-warning">数据解析失败，展示原始内容：</div>
+            <div class="alert alert-warning">暂无数据或解析失败，展示原始内容：</div>
             <pre class="bg-light p-3">@_responseResult</pre>
         }
     </div>
@@ -91,24 +75,24 @@
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
 
-    // 新增：存储解析后的数据（用工具类里的模型）
-    private InventoryJsonParser.InventoryResponseData? _inventoryData;
+    // 新增：存储解析后的数据（使用工具类里的模型）
+    private List<InventoryJsonParser.InventoryItem>? _inventoryItems;
 
     private async Task HandleSubmit()
     {
         try
         {
-            // 原有逻辑：调用接口获取JSON
+            // 原有逻辑：调用接口获取JSON字符串
             _responseResult = await InventoryService.QueryInventory(_request);
 
-            // 简化：调用抽离的解析工具类
-            _inventoryData = InventoryJsonParser.ParseInventoryJson(_responseResult);
+            // 简化：调用抽离的解析工具类（一行搞定解析）
+            _inventoryItems = InventoryJsonParser.ParseInventoryJson(_responseResult);
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "库存查询异常");
             _responseResult = $"查询失败：{ex.Message}";
-            _inventoryData = null;
+            _inventoryItems = new List<InventoryJsonParser.InventoryItem>();
         }
     }
 }
