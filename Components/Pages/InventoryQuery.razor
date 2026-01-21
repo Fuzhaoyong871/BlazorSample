@@ -3,15 +3,15 @@
 @using BlazorSample.Services;
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
-@using System.Text.Json;  
 
 <h3 class="mb-4">库存查询</h3>
 
-<!-- 原有表单：完全不变 -->
+<!-- 核心修改：添加 FormName="InventoryQueryForm" 唯一标识表单 -->
 <EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
     <DataAnnotationsValidator />
     <ValidationSummary class="text-danger" />
 
+    <!-- 表单布局：每行2个输入框 -->
     <div class="row mb-3">
         <div class="col-md-6">
             <label class="form-label">仓库ID：</label>
@@ -33,114 +33,34 @@
     <button type="submit" class="btn btn-primary">查询库存</button>
 </EditForm>
 
-<!-- 结果展示：替换原有<pre>为表格 -->
+<!-- 结果展示区域 -->
 @if (!string.IsNullOrEmpty(_responseResult))
 {
     <div class="card p-4">
         <h4 class="mb-3">查询结果：</h4>
-
-        @if (_inventoryData != null && _inventoryData.details != null)
-        {
-            <!-- 解析成功：展示表格 -->
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr class="table-dark">
-                        <th>仓库ID</th>
-                        <th>客户ID</th>
-                        <th>SKU</th>
-                        <th>总库存</th>
-                        <th>可用库存</th>
-                        <th>锁定库存</th>
-                        <th>更新时间</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (_inventoryData.details.Any())
-                    {
-                        @foreach (var item in _inventoryData.details)
-                        {
-                            <tr>
-                                <td>@item.warehouseId</td>
-                                <td>@item.customerId</td>
-                                <td>@item.sku</td>
-                                <td>@item.stockQty</td>
-                                <td>@item.availableQty</td>
-                                <td>@item.lockedQty</td>
-                                <td>@item.updateTime</td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center text-muted">暂无库存数据</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-        else
-        {
-            <!-- 解析失败：兜底展示原始JSON -->
-            <div class="alert alert-warning">数据解析失败，展示原始内容：</div>
-            <pre class="bg-light p-3">@_responseResult</pre>
-        }
+        <!-- 格式化展示JSON，更易读 -->
+        <pre class="bg-light p-3 rounded">@_responseResult</pre>
     </div>
 }
 
 @code {
-    // 原有变量：不变
+    // 初始化请求模型（完全避免空引用）
     private InventoryRequest _request = new InventoryRequest();
+    // 存储接口返回结果
     private string _responseResult = string.Empty;
 
-    // 新增：存储解析后的库存数据
-    private InventoryResponseData? _inventoryData;
-
-    // 新增：定义匹配JSON结构的模型类（关键！属性名要和JSON里的字段对应）
-    public class InventoryResponseData
-    {
-        public List<InventoryDetail> details { get; set; } = new List<InventoryDetail>();
-        public List<object> header { get; set; } = new List<object>();
-    }
-    public class InventoryDetail
-    {
-        public string warehouseId { get; set; } = string.Empty;
-        public string customerId { get; set; } = string.Empty;
-        public string sku { get; set; } = string.Empty;
-        public int stockQty { get; set; }
-        public int availableQty { get; set; }
-        public int lockedQty { get; set; }
-        public string updateTime { get; set; } = string.Empty;
-    }
-
-    // 原有提交方法：新增解析逻辑
+    // 提交表单的处理方法
     private async Task HandleSubmit()
     {
         try
         {
-            // 原有逻辑：调用接口获取JSON
+            // 调用Service的查询方法
             _responseResult = await InventoryService.QueryInventory(_request);
-
-            // 新增逻辑：解析JSON为表格数据
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true, // 忽略大小写（比如JSON里是WarehouseId也能匹配）
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            };
-            // 先解析外层JSON
-            var fullResponse = JsonSerializer.Deserialize<JsonElement>(_responseResult, jsonOptions);
-            // 提取data部分（JSON里的"data"字段）
-            if (fullResponse.TryGetProperty("data", out var dataElement))
-            {
-                // 把data部分解析成我们定义的模型
-                _inventoryData = JsonSerializer.Deserialize<InventoryResponseData>(dataElement.ToString(), jsonOptions);
-            }
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "库存查询/解析异常");
+            Logger.LogError(ex, "库存查询异常");
             _responseResult = $"查询失败：{ex.Message}";
-            _inventoryData = null;
         }
     }
 }
