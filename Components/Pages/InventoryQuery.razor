@@ -3,7 +3,8 @@
 @using BlazorSample.Services;
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
-@using System.Text.Json;  // 新增：引入JSON解析依赖
+@using System.Text.Json;
+@using System.Text.Json.Serialization
 
 <h3 class="mb-4">库存查询</h3>
 
