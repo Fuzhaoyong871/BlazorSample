@@ -1,10 +1,13 @@
 using BlazorSample.Components;
+using BlazorSample.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // 注册Blazor组件
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+// 注册库存查询服务
+builder.Services.AddScoped<InventoryService>();
 
 // 核心：注册获取请求上下文的服务（必须）
 builder.Services.AddHttpContextAccessor();
