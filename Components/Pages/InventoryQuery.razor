@@ -7,8 +7,7 @@
 
 <h3 class="mb-4">库存查询</h3>
 
-<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">     
-    <ObjectGraphDataAnnotationsValidator />
+<EditForm EditContext="@_editContext" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
     <!-- 2. 显示所有验证错误 --> 
     <ValidationSummary class="text-danger" />
 
@@ -80,13 +79,19 @@
 }
 
 @code {
-   
+    // 核心修改2：新增EditContext对象（原生验证核心）
+    private EditContext? _editContext;
     // 原有变量：不变
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
-
     // 新增：存储解析后的数据（使用工具类里的模型）
     private List<InventoryJsonParser.InventoryItem>? _inventoryItems;
+    // 核心修改3：初始化时绑定EditContext到模型
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_request);
+        base.OnInitialized();
+    }
 
     private async Task HandleSubmit()
     {
