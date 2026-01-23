@@ -8,7 +8,7 @@
 <h3 class="mb-4">库存查询</h3>
 
 <!-- 核心修改1：替换为原生EditContext绑定，移除有兼容问题的ObjectGraphDataAnnotationsValidator -->
-<<EditForm EditContext="@_editContext" FormName="InventoryQueryForm" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
+<EditForm EditContext="@_editContext" FormName="InventoryQueryForm" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
     <ValidationSummary class="text-danger" />
     <!-- 其他内容不变 -->
 
