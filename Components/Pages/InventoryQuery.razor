@@ -16,6 +16,8 @@
         <div class="col-md-6">
             <label class="form-label">仓库ID：</label>
             <InputText @bind-Value="@_request.data.header[0].warehouseId" class="form-control" />
+            <!-- 新增：字段级错误提示 -->
+            <ValidationMessage For="@(() => _request.data.header[0].warehouseId)" class="text-danger" />
         </div>
         <div class="col-md-6">
             <label class="form-label">客户ID：</label>
