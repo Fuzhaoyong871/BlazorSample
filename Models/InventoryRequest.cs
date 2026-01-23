@@ -17,7 +17,7 @@ public class Header
 {
     // 加必填验证：仓库ID不能为空，EditForm Model="@_request" 验证它的，否则时效
     [Required(ErrorMessage = "仓库ID不能为空", AllowEmptyStrings = false)]
-    public string warehouseId { get; set; } = "WH01";
+    public string warehouseId { get; set; } = string.Empty;
     public string customerId { get; set; } = "OWHJHP0001";
     public string? sku { get; set; }
     public string? lotatt01 { get; set; }
