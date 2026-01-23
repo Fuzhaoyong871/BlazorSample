@@ -1,13 +1,12 @@
 ﻿@page "/inventory-query"
 @using BlazorSample.Models;
 @using BlazorSample.Services;
-<!-- 新增：TestValidation需要的命名空间 -->
-@using System.ComponentModel.DataAnnotations;
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
 @using System.Text.Json;
 <!-- 新增：TestValidation需要的命名空间 -->
 @using System.ComponentModel.DataAnnotations; 
+@using System.Collections.Generic; 
 
 <h3 class="mb-4">库存查询</h3>
 
