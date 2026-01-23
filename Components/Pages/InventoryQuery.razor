@@ -3,20 +3,21 @@
 @using BlazorSample.Services;
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
-@using System.Text.Json; 
+@using System.Text.Json;
 
 <h3 class="mb-4">库存查询</h3>
 
-<EditForm EditContext="@_editContext" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
-    <!-- 2. 显示所有验证错误 --> 
+<!-- 核心修改1：替换为原生EditContext绑定，移除有兼容问题的ObjectGraphDataAnnotationsValidator -->
+<EditForm EditContext="@_editContext" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
+    <!-- 保留验证汇总提示 -->
     <ValidationSummary class="text-danger" />
 
     <div class="row mb-3">
         <div class="col-md-6">
-            <label class="form-label">仓库ID：</label>
+            <label class="form-label">仓库ID：<span class="text-danger">*</span></label>
             <InputText @bind-Value="@_request.data.header[0].warehouseId" class="form-control" />
-            <!-- 新增：字段级错误提示 -->
-            <ValidationMessage For="@(() => _request.data.header[0].warehouseId)" class="text-danger" />
+            <!-- 字段级错误提示保留 -->
+            <ValidationMessage For="@(() => _request.data.header[0].warehouseId)" class="text-danger small mt-1" />
         </div>
         <div class="col-md-6">
             <label class="form-label">客户ID：</label>
@@ -31,10 +32,10 @@
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">查询库存</button> 
+    <button type="submit" class="btn btn-primary">查询库存</button>
 </EditForm>
 
-<!-- 结果展示：表格展示解析后的数据 -->
+<!-- 结果展示部分完全不变 -->
 @if (!string.IsNullOrEmpty(_responseResult))
 {
     <div class="card p-4">
@@ -81,11 +82,11 @@
 @code {
     // 核心修改2：新增EditContext对象（原生验证核心）
     private EditContext? _editContext;
-    // 原有变量：不变
+
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
-    // 新增：存储解析后的数据（使用工具类里的模型）
     private List<InventoryJsonParser.InventoryItem>? _inventoryItems;
+
     // 核心修改3：初始化时绑定EditContext到模型
     protected override void OnInitialized()
     {
@@ -93,14 +94,12 @@
         base.OnInitialized();
     }
 
+    // HandleSubmit逻辑完全不变
     private async Task HandleSubmit()
     {
         try
         {
-            // 原有逻辑：调用接口获取JSON字符串
             _responseResult = await InventoryService.QueryInventory(_request);
-
-            // 简化：调用抽离的解析工具类（一行搞定解析）
             _inventoryItems = InventoryJsonParser.ParseInventoryJson(_responseResult);
         }
         catch (Exception ex)
