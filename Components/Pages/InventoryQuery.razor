@@ -1,9 +1,13 @@
 ﻿@page "/inventory-query"
 @using BlazorSample.Models;
 @using BlazorSample.Services;
+<!-- 新增：TestValidation需要的命名空间 -->
+@using System.ComponentModel.DataAnnotations;
 @inject InventoryService InventoryService
 @inject ILogger<InventoryQuery> Logger
 @using System.Text.Json;
+<!-- 新增：TestValidation需要的命名空间 -->
+@using System.ComponentModel.DataAnnotations; 
 
 <h3 class="mb-4">库存查询</h3>
 
@@ -33,6 +37,8 @@
     </div>
 
     <button type="submit" class="btn btn-primary">查询库存</button>
+    <!-- 在EditForm里加测试按钮 -->
+    <button type="button" @onclick="TestValidation" class="btn btn-secondary ms-2">测试验证</button>
 </EditForm>
 
 <!-- 结果展示：表格展示解析后的数据 -->
@@ -80,6 +86,19 @@
 }
 
 @code {
+    private void TestValidation()
+    {
+        var validationContext = new ValidationContext(_request);
+        var validationResults = new List<ValidationResult>();
+        bool isValid = Validator.TryValidateObject(
+            _request, validationContext, validationResults, validateAllProperties: true);
+
+        Console.WriteLine($"验证结果：{(isValid ? "通过" : "失败")}");
+        foreach (var error in validationResults)
+        {
+            Console.WriteLine($"错误：{error.ErrorMessage}，字段：{string.Join(",", error.MemberNames)}");
+        }
+    }
     // 原有变量：不变
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
