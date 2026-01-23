@@ -86,19 +86,7 @@
 }
 
 @code {
-    private void TestValidation()
-    {
-        var validationContext = new ValidationContext(_request);
-        var validationResults = new List<ValidationResult>();
-        bool isValid = Validator.TryValidateObject(
-            _request, validationContext, validationResults, validateAllProperties: true);
-
-        Console.WriteLine($"验证结果：{(isValid ? "通过" : "失败")}");
-        foreach (var error in validationResults)
-        {
-            Console.WriteLine($"错误：{error.ErrorMessage}，字段：{string.Join(",", error.MemberNames)}");
-        }
-    }
+   
     // 原有变量：不变
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
@@ -121,6 +109,19 @@
             Logger.LogError(ex, "库存查询异常");
             _responseResult = $"查询失败：{ex.Message}";
             _inventoryItems = new List<InventoryJsonParser.InventoryItem>();
+        }
+    }
+    private void TestValidation()
+    {
+        var validationContext = new ValidationContext(_request);
+        var validationResults = new List<ValidationResult>();
+        bool isValid = Validator.TryValidateObject(
+            _request, validationContext, validationResults, validateAllProperties: true);
+
+        Console.WriteLine($"验证结果：{(isValid ? "通过" : "失败")}");
+        foreach (var error in validationResults)
+        {
+            Console.WriteLine($"错误：{error.ErrorMessage}，字段：{string.Join(",", error.MemberNames)}");
         }
     }
 }
