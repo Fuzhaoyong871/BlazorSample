@@ -7,15 +7,17 @@
 
 <h3 class="mb-4">库存查询</h3>
 
-<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">     
-    <ObjectGraphDataAnnotationsValidator />
-    <!-- 2. 显示所有验证错误 --> 
+<!-- 核心修改1：替换为原生EditContext绑定，移除有兼容问题的ObjectGraphDataAnnotationsValidator -->
+<EditForm EditContext="@_editContext" FormName="InventoryQueryForm" OnValidSubmit="@HandleSubmit" class="card p-4 mb-4">
     <ValidationSummary class="text-danger" />
+    <!-- 其他内容不变 -->
 
     <div class="row mb-3">
         <div class="col-md-6">
-            <label class="form-label">仓库ID：</label>
+            <label class="form-label">仓库ID：<span class="text-danger">*</span></label>
             <InputText @bind-Value="@_request.data.header[0].warehouseId" class="form-control" />
+            <!-- 字段级错误提示保留 -->
+            <ValidationMessage For="@(() => _request.data.header[0].warehouseId)" class="text-danger small mt-1" />
         </div>
         <div class="col-md-6">
             <label class="form-label">客户ID：</label>
