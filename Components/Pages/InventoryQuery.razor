@@ -7,8 +7,8 @@
 
 <h3 class="mb-4">库存查询</h3>
 
-<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">
-    <DataAnnotationsValidator />
+<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">     
+    <ObjectGraphDataAnnotationsValidator />
     <!-- 2. 显示所有验证错误 --> 
     <ValidationSummary class="text-danger" />
 
