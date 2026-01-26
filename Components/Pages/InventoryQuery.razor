@@ -78,19 +78,9 @@
 }
 
 @code {
-    // 核心修改2：新增EditContext对象（原生验证核心）
-    private EditContext? _editContext;
-
     private InventoryRequest _request = new InventoryRequest();
     private string _responseResult = string.Empty;
     private List<InventoryJsonParser.InventoryItem>? _inventoryItems;
-
-    // 核心修改3：初始化时绑定EditContext到模型
-    protected override void OnInitialized()
-    {
-        _editContext = new EditContext(_request);
-        base.OnInitialized();
-    }
 
     // HandleSubmit逻辑完全不变
     private async Task HandleSubmit()
