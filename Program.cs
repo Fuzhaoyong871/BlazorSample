@@ -38,9 +38,10 @@ app.UseRouting();
 app.UseAntiforgery();
 
 // 映射端点
-app.MapStaticAssets();
+//app.MapStaticAssets();
+app.UseStaticFiles(); // 这是 .NET 8.0 中提供静态文件的标准方法
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode();阿飞
 app.MapControllers();
 
 app.Run();

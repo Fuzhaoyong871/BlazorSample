@@ -1,21 +1,29 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <base href="/" />
-    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
-    <link rel="stylesheet" href="@Assets["BlazorSample.styles.css"]" />
-    <ImportMap />
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <HeadOutlet />
-</head>
-
-<body>
-    <Routes />
-    <script src="_framework/blazor.web.js"></script>
-</body>
-
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<base href="/" />
+		<!-- .NET 8.0 静态资源引用（移除 .NET 9.0 的 Assets 特性） -->
+		<link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
+		<link rel="stylesheet" href="css/site.css" />
+		<link rel="stylesheet" href="BlazorSample.styles.css" />
+		<!-- 移除 .NET 9.0 特有的 ImportMap 标签 -->
+		<component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
+	</head>
+	<body>
+		<component type="typeof(Routes)" render-mode="ServerPrerendered" />
+		<div id="blazor-error-ui">
+			<environment include="Staging,Production">
+				应用程序出错，请刷新页面重试。
+			</environment>
+			<environment include="Development">
+				发生未处理的异常：@errorMessage
+			</environment>
+			<a href="" class="reload">刷新</a>
+			<a class="dismiss">🗙</a>
+		</div>
+		<!-- .NET 8.0 标准脚本引用 -->
+		<script src="_framework/blazor.server.js"></script>
+	</body>
 </html>
