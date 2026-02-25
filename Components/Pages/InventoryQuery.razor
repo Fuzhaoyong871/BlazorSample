@@ -1,100 +1,46 @@
-﻿@page "/inventory-query"
-@using BlazorSample.Models;
-@using BlazorSample.Services;
-@inject InventoryService InventoryService
-@inject ILogger<InventoryQuery> Logger
-@using System.Text.Json;
+﻿using BlazorSample.Services;
 
-<h3 class="mb-4">库存查询</h3>
+var builder = WebApplication.CreateBuilder(args);
 
-<EditForm Model="@_request" OnValidSubmit="@HandleSubmit" FormName="InventoryQueryForm" class="card p-4 mb-4">     
-    <ObjectGraphDataAnnotationsValidator />
-    <!-- 2. 显示所有验证错误 --> 
-    <ValidationSummary class="text-danger" />
+// 注册Blazor组件
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
 
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <label class="form-label">仓库ID：</label>
-            <InputText @bind-Value="@_request.data.header[0].warehouseId" class="form-control" />
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">客户ID：</label>
-            <InputText @bind-Value="@_request.data.header[0].customerId" class="form-control" />
-        </div>
-    </div>
+// 注册库存查询服务
+builder.Services.AddScoped<InventoryService>();
 
-    <div class="row mb-3">
-        <div class="col-md-6">
-            <label class="form-label">SKU：</label>
-            <InputText @bind-Value="@_request.data.header[0].sku" class="form-control" placeholder="请输入SKU" />
-        </div>
-    </div>
+// 核心：注册获取请求上下文的服务（必须）
+builder.Services.AddHttpContextAccessor();
 
-    <button type="submit" class="btn btn-primary">查询库存</button>
-</EditForm>
+// 注册HttpClient（纯相对地址，不配置任何绝对地址）
+builder.Services.AddHttpClient("LocalApi");
 
-<!-- 结果展示部分完全不变 -->
-@if (!string.IsNullOrEmpty(_responseResult))
-{
-    <div class="card p-4">
-        <h4 class="mb-3">查询结果：</h4>
-
-        @if (_inventoryItems != null && _inventoryItems.Any())
-        {
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr class="table-dark">
-                        <th>仓库ID</th>
-                        <th>客户ID</th>
-                        <th>SKU</th>
-                        <th>SKU描述</th>
-                        <th>批号</th>
-                        <th>lotAtt05</th>
-                        <th>特殊入库标记</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in _inventoryItems)
-                    {
-                        <tr>
-                            <td>@item.warehouseId</td>
-                            <td>@item.customerId</td>
-                            <td>@item.sku</td>
-                            <td>@item.skuDescr1</td>
-                            <td>@item.lotAtt04</td>
-                            <td>@item.lotAtt05</td>
-                            <td>@item.lotAtt15</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-        else
-        {
-            <div class="alert alert-warning">暂无数据或解析失败，展示原始内容：</div>
-            <pre class="bg-light p-3">@_responseResult</pre>
-        }
-    </div>
-}
-
-@code {
-    private InventoryRequest _request = new InventoryRequest();
-    private string _responseResult = string.Empty;
-    private List<InventoryJsonParser.InventoryItem>? _inventoryItems;
-
-    // HandleSubmit逻辑完全不变
-    private async Task HandleSubmit()
+// 注册API控制器+中文显示配置
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
     {
-        try
-        {
-            _responseResult = await InventoryService.QueryInventory(_request);
-            _inventoryItems = InventoryJsonParser.ParseInventoryJson(_responseResult);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "库存查询异常");
-            _responseResult = $"查询失败：{ex.Message}";
-            _inventoryItems = new List<InventoryJsonParser.InventoryItem>();
-        }
-    }
+        options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+        options.JsonSerializerOptions.WriteIndented = true;
+    });
+
+var app = builder.Build();
+
+// 环境配置
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
 }
+
+// .NET 8.0 标准中间件顺序
+app.UseHttpsRedirection();
+app.UseStaticFiles(); // 替代.NET 9.0的MapStaticAssets
+app.UseRouting();
+app.UseAntiforgery();
+
+// 映射端点（适配根目录App组件）
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+app.MapControllers();
+
+app.Run();
